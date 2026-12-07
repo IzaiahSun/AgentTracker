@@ -37,6 +37,8 @@
 | DeepSeek Harness | `~/.dsh/sessions/**/session[.vN].jsonl[.zstd]`（`$DSH_HOME`） | 每个 turn/step 取一次 usage，另计 `compaction/summary`；跳过 `seedLength` 之前从父会话继承的事件 |
 | ZCode（智谱 Z.ai） | `~/.zcode/cli/db/db.sqlite`（`$ZCODE_DATA_BASE_DIR`） | 读取 `message` 表里的助手消息；命令行、TUI 和桌面端共用一个数据库 |
 | Hermes Agent（Nous Research） | `~/.hermes/state.db` 及 `profiles/*/state.db`（`$HERMES_HOME`） | 读取 `session_model_usage` 里按会话和模型汇总的用量；Hermes 不记录每次调用的时间，所以整行算在最后一次使用的那天 |
+| Antigravity（Google） | `~/.gemini/antigravity/conversations/*.db`（`$ANTIGRAVITY_DIR`） | 解析每次生成在 `gen_metadata` 里的用量 protobuf，时间取自它对应的最后一步；工作区来自 `conversation_summaries.db`。早期加密保存的 `.pb` 对话无法读取 |
+| Craft Anything | Claude Code 的对话记录（它通过 SDK 调用 Claude Code） | `<配置目录>/craft-anything/claude-session-costs.json` 里列出的会话记为 Craft Anything，不再算进 Claude Code SDK |
 
 各家的 token 字段统一成同一套口径：
 
@@ -44,7 +46,7 @@
 - **输出**：包含推理 / thinking token（OpenCode 单独上报的 `reasoning` 会加进来）
 - **缓存读 / 缓存写**
 
-OpenClaw、DeepSeek Harness、ZCode 和 Hermes Agent 的解析只用模拟数据测试过，如果数字看起来不对，欢迎提 issue。
+OpenClaw、DeepSeek Harness、ZCode 和 Hermes Agent 的解析只用模拟数据测试过；Antigravity 的格式是从它的数据库推断出来的，版本更新后可能失效，如果数字看起来不对，欢迎提 issue。
 
 ## 开发
 

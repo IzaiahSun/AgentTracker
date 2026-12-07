@@ -38,6 +38,8 @@ Get the latest build from [Releases](https://github.com/IzaiahSun/AgentTracker/r
 | DeepSeek Harness | `~/.dsh/sessions/**/session[.vN].jsonl[.zstd]` (`$DSH_HOME`) | One usage record per turn/step, plus `compaction/summary`; events inherited from a parent session (`seq < seedLength`) are skipped |
 | ZCode (Z.ai) | `~/.zcode/cli/db/db.sqlite` (`$ZCODE_DATA_BASE_DIR`) | Assistant rows of the `message` table; CLI, TUI and desktop share one database |
 | Hermes Agent (Nous Research) | `~/.hermes/state.db` and `profiles/*/state.db` (`$HERMES_HOME`) | `session_model_usage` totals per session and model; Hermes keeps no per-call times, so each row counts on its last-seen day |
+| Antigravity (Google) | `~/.gemini/antigravity/conversations/*.db` (`$ANTIGRAVITY_DIR`) | Usage protobuf in each generation's `gen_metadata` row, timed by its last step; workspace from `conversation_summaries.db`. Older conversations saved as encrypted `.pb` files can't be read |
+| Craft Anything | Claude Code transcripts (it runs Claude Code through the SDK) | Sessions listed in `<config dir>/craft-anything/claude-session-costs.json` are counted as Craft Anything instead of Claude Code SDK |
 
 Token fields from every agent are normalized to the same meaning:
 
@@ -45,7 +47,7 @@ Token fields from every agent are normalized to the same meaning:
 - **Output**: includes reasoning / thinking tokens (OpenCode's separate `reasoning` count is added)
 - **Cache read / cache write**
 
-The OpenClaw, DeepSeek Harness, ZCode and Hermes Agent parsers have only been tested against fixtures. If your numbers look off, please open an issue.
+The OpenClaw, DeepSeek Harness, ZCode and Hermes Agent parsers have only been tested against fixtures; Antigravity's format was worked out from its databases and may change. If your numbers look off, please open an issue.
 
 ## Development
 

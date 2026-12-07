@@ -14,6 +14,8 @@ const AGENT_SLOTS = {
   OpenClaw: 8,
   ZCode: 6,
   "Hermes Agent": 8,
+  Antigravity: 7,
+  "Craft Anything": 6,
 };
 let agentSlotMap = new Map();
 let agentRank = new Map();
@@ -589,6 +591,7 @@ const DEFAULT_PATHS = {
   Codex: ["~/.codex/sessions", "$CODEX_HOME"],
   ZCode: ["~/.zcode/cli/db", "$ZCODE_DATA_BASE_DIR"],
   "Hermes Agent": ["~/.hermes", "$HERMES_HOME"],
+  Antigravity: ["~/.gemini/antigravity", "$ANTIGRAVITY_DIR"],
   "Claude Code": ["~/.claude/projects", "$CLAUDE_CONFIG_DIR"],
 };
 function defaultPath(agent) {

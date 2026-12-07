@@ -13,6 +13,8 @@ pub const DESKTOP: &str = "Claude Code Desktop";
 pub const CLI: &str = "Claude Code CLI";
 pub const SDK: &str = "Claude Code SDK";
 pub const COWORK: &str = "Claude Cowork";
+/// Craft Anything drives Claude Code through the SDK.
+pub const CRAFT: &str = "Craft Anything";
 
 fn roots() -> Vec<PathBuf> {
     let mut defaults = Vec::new();
@@ -32,9 +34,35 @@ fn roots() -> Vec<PathBuf> {
 pub fn collect(cache: &FileCache) -> (Vec<Event>, SourceStatus) {
     let roots = roots();
     let files = find_files(&roots, |n| n.ends_with(".jsonl") && n != "audit.jsonl");
-    let (events, errors) = cache.parse_all(&files, parse_file);
+    // Sessions Craft Anything started are relabeled after parsing (the cache
+    // keeps parsed files, and this list can grow after a file was cached).
+    let craft = craft_sessions();
+    let (files_craft, files): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| {
+        f.components()
+            .filter_map(|c| c.as_os_str().to_str())
+            .any(|c| craft.contains(c.trim_end_matches(".jsonl")))
+    });
+    let (mut events, mut errors) = cache.parse_all(&files, parse_file);
+    let (craft_events, craft_errors) = cache.parse_all(&files_craft, parse_file);
+    events.extend(craft_events.into_iter().map(|mut e| {
+        e.agent = CRAFT;
+        e
+    }));
+    errors.extend(craft_errors);
     let n = events.len();
     (events, status("Claude Code", &roots, n, errors))
+}
+
+/// Session ids listed in Craft Anything's `claude-session-costs.json`.
+fn craft_sessions() -> std::collections::HashSet<String> {
+    let Some(path) = dirs::config_dir().map(|d| d.join("craft-anything/claude-session-costs.json")) else {
+        return Default::default();
+    };
+    let Ok(text) = std::fs::read_to_string(path) else { return Default::default() };
+    serde_json::from_str::<Value>(&text)
+        .ok()
+        .and_then(|v| v.get("totals").and_then(Value::as_object).map(|o| o.keys().cloned().collect()))
+        .unwrap_or_default()
 }
 
 fn agent_for(entrypoint: Option<&str>, cowork: bool) -> &'static str {

@@ -21,6 +21,7 @@ const COLLECTORS: &[Collector] = &[
     collectors::dsh::collect,
     collectors::zcode::collect,
     collectors::hermes::collect,
+    collectors::antigravity::collect,
 ];
 
 pub fn build_report(cache: &FileCache) -> Report {
